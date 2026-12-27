@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Original InkLocus mark: paper as a locus in a coordinate space. -->
+  <g fill="none" stroke="#F6EFDC" stroke-width="31" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M296 733 V287 H522 Q554 287 581 314 L720 455 Q744 479 744 513 V733"/>
+    <path d="M186 733 H831 M296 831 V203"/>
+  </g>
+  <path d="M522 287 C553 287 573 307 600 333 L720 455 Q714 444 688 444 H558 Q522 444 522 408 Z" fill="#F6EFDC"/>
+  <path d="M263 230 L296 181 L329 230 Z M806 700 L855 733 L806 766 Z" fill="#F6EFDC"/>
+  <circle cx="296" cy="733" r="36" fill="#E9A43B"/>
+</svg>

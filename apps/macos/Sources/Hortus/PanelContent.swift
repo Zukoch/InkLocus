@@ -1,0 +1,145 @@
+import SwiftUI
+
+struct PanelContent: View {
+    @Environment(Workspace.self) private var workspace
+    @State private var fileTreeScrollOffset: CGFloat = 0
+    let tool: ToolID
+    var isInPrimarySidebar: Bool = false
+
+    var body: some View {
+        switch tool {
+        case .tool(.files):
+            files
+        case .tool(.search):
+            SearchPanel(isTopGroup: isInPrimarySidebar)
+        case .tool(.tags):
+            TagsPanel(isTopGroup: isInPrimarySidebar)
+        case .tool(.backlinks):
+            BacklinksPanel(isTopGroup: isInPrimarySidebar)
+        case .tool(.outline):
+            OutlinePanel(isTopGroup: isInPrimarySidebar)
+        case .tool(.changes):
+            ChangesPanel(isTopGroup: isInPrimarySidebar)
+        case .tool(.agent):
+            AgentPanelView(model: workspace.agentPanel, isTopGroup: isInPrimarySidebar)
+        case .terminal(let id):
+            if let tab = workspace.terminals.tab(id) {
+                TerminalPanel(tab: tab, fontSize: workspace.fontSize, isInPrimarySidebar: isInPrimarySidebar)
+            } else {
+                terminalEmptyState
+            }
+        }
+    }
+
+    private var files: some View {
+        let headerHeight: CGFloat = 34
+        return Group {
+            if let root = workspace.root {
+                if isInPrimarySidebar {
+                    ZStack(alignment: .top) {
+                        FileTree(topInset: headerHeight + 2) { offset in
+                            if abs(fileTreeScrollOffset - offset) > 0.25 {
+                                fileTreeScrollOffset = offset
+                            }
+                        }
+                        .id(root)
+                        .ignoresSafeArea(edges: .top)
+                        .overlay {
+                            if workspace.entries.isEmpty && !workspace.scanning {
+                                Text("No Markdown notes").font(.callout).foregroundStyle(.secondary)
+                            }
+                        }
+
+                        // 轻量库名与新建按钮行随列表同步向上滑出并淡出，滚动时绝不与穿过顶栏的文件名重叠。
+                        fileTreeHeader(root: root, height: headerHeight)
+                            .offset(y: -fileTreeScrollOffset)
+                            .opacity(max(0, 1.0 - Double(fileTreeScrollOffset) / 22.0))
+                            .allowsHitTesting(fileTreeScrollOffset < 10)
+
+                    }
+                    .onChange(of: root) { _, _ in
+                        fileTreeScrollOffset = 0
+                    }
+                } else {
+                    VStack(spacing: 0) {
+                        fileTreeHeader(root: root, height: headerHeight)
+                        FileTree(topInset: 0, isTopGroup: false)
+                            .overlay {
+                                if workspace.entries.isEmpty && !workspace.scanning {
+                                    Text("No Markdown notes").font(.callout).foregroundStyle(.secondary)
+                                }
+                            }
+                    }
+                }
+            } else {
+                VStack(spacing: 12) {
+                    Image(systemName: "folder").font(.title).foregroundStyle(.tertiary)
+                    Button("Open Folder…") { workspace.chooseFolder() }
+                }.frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        }
+    }
+
+    private func fileTreeHeader(root: String, height: CGFloat) -> some View {
+        HStack(spacing: 2) {
+            Text(URL(fileURLWithPath: root).lastPathComponent)
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .truncationMode(.tail)
+            Spacer(minLength: 4)
+            ChromeIconButton(
+                systemImage: "square.and.pencil",
+                help: L10n.string("New Note")
+            ) {
+                workspace.requestNewNote()
+            }
+            Menu {
+                ForEach(ResearchTemplate.allCases, id: \.self) { template in
+                    Button {
+                        workspace.requestNewNoteFromTemplate(template)
+                    } label: {
+                        Label(L10n.string(template.titleKey), systemImage: template.icon)
+                    }
+                }
+            } label: {
+                Image(systemName: "doc.on.doc")
+                    .font(.system(size: 13))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 23, height: 23)
+            }
+            .menuStyle(.borderlessButton)
+            .menuIndicator(.hidden)
+            .fixedSize()
+            .accessibilityLabel(L10n.string("New from Template"))
+            .help(L10n.string("New from Template"))
+            ChromeIconButton(
+                systemImage: "folder.badge.plus",
+                help: L10n.string("New Folder")
+            ) {
+                workspace.requestNewFolder()
+            }
+            if workspace.scanning {
+                ProgressView()
+                    .controlSize(.mini)
+                    .padding(.leading, 2)
+                    .accessibilityLabel(L10n.string("Scanning folder"))
+            }
+        }
+        .padding(.leading, 14)
+        .padding(.trailing, 8)
+        .frame(height: height)
+        .modifier(SidebarPanelHeaderMenu(enabled: !isInPrimarySidebar || fileTreeScrollOffset < 10))
+    }
+
+    private var terminalEmptyState: some View {
+        VStack(spacing: 10) {
+            Image(systemName: "terminal").font(.title2).foregroundStyle(.tertiary)
+            Text(L10n.string("Open a folder to use the terminal"))
+                .font(.callout).foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(L10n.string("Open a folder to use the terminal"))
+    }
+}

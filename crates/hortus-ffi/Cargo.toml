@@ -1,0 +1,41 @@
+[package]
+name = "hortus-ffi"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[features]
+inklocus = ["hortus-config/inklocus"]
+bindgen = ["uniffi/cli"]
+test-mocks = ["hortus-agent/test-mocks"]
+
+[[bin]]
+name = "hortus-bindgen"
+path = "src/bindgen.rs"
+required-features = ["bindgen"]
+
+[[test]]
+name = "agent_ffi"
+required-features = ["test-mocks"]
+
+[dependencies]
+hortus-math = { path = "../hortus-math" }
+hortus-document = { path = "../hortus-document" }
+hortus-diagram = { path = "../hortus-diagram" }
+hortus-vault = { path = "../hortus-vault" }
+hortus-config = { path = "../hortus-config" }
+hortus-links = { path = "../hortus-links" }
+hortus-search = { path = "../hortus-search" }
+hortus-history = { path = "../hortus-history" }
+hortus-agent = { path = "../hortus-agent" }
+serde_json.workspace = true
+uniffi = { version = "=0.32.2", default-features = false }
+
+[dev-dependencies]
+hortus-agent = { path = "../hortus-agent", features = ["test-mocks"] }
+hortus-document = { path = "../hortus-document", features = ["test-hooks"] }
+hortus-history = { path = "../hortus-history", features = ["test-hooks"] }
+tempfile = "=3.27.0"
