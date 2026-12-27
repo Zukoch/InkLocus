@@ -17,7 +17,15 @@ helper = bundle / "Contents/Helpers/inklocus"
 plist = plistlib.loads((bundle / "Contents/Info.plist").read_bytes())
 assert plist["CFBundleShortVersionString"] == "0.5.0"
 assert plist["LSMinimumSystemVersion"] == "14.0"
-assert (bundle / "Contents/Resources/InkLocus.icns").stat().st_size > 0
+icon = bundle / "Contents/Resources/InkLocus.icns"
+assert icon.stat().st_size > 0
+host_major = int(subprocess.check_output(["sw_vers", "-productVersion"], text=True).split(".")[0])
+if host_major < 26 or os.environ.get("INKLOCUS_CLASSIC_ICON") == "1":
+    assert plist["CFBundleIconFile"] == "InkLocus.icns"
+    assert "CFBundleIconName" not in plist
+    assert not (bundle / "Contents/Resources/Assets.car").exists()
+    assert icon.read_bytes() == (root / "apps/macos/Resources/AppIcon/InkLocus.icns").read_bytes()
+    print("PASS: classic icon and bundle metadata, independent of Tahoe asset runtime", flush=True)
 for binary in (exe, helper):
     info = subprocess.check_output(["/usr/bin/vtool", "-show-build", str(binary)], text=True)
     assert re.search(r"minos\s+14\.0\b", info), info

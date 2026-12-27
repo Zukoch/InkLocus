@@ -42,6 +42,7 @@ jobs:
         run: |
           python3 -B tools/test-macos14-contract.py
           python3 -B tools/test-ui-localization.py
+          python3 -B tools/test-inklocus-icon.py
       - name: Build native candidate
         run: ./tools/build-macos.sh --inklocus
       - name: Verify package, languages and cold launches on macOS 15

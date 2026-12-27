@@ -95,7 +95,14 @@ cp "$cargo_target_dir/release/hortus" "$app_bundle/Contents/Helpers/$helper_name
 if (( ! debug_inspection )); then strip -x "$app_bundle/Contents/Helpers/$helper_name"; fi
 chmod 755 "$app_bundle/Contents/Helpers/$helper_name"
 cp "$info_plist" "$app_bundle/Contents/Info.plist"
-./tools/build-app-icon.sh "$app_bundle/Contents/Resources" "$app_name"
+# Use the original icon's static ICNS on pre-Tahoe build hosts and permit
+# explicitly exercising that packaging path on a newer test host.
+if (( inklocus )) && { [[ "${INKLOCUS_CLASSIC_ICON:-0}" == 1 ]] || (( $(sw_vers -productVersion | cut -d. -f1) < 26 )); }; then
+  ./tools/build-app-icon.sh "$app_bundle/Contents/Resources" "$app_name" --classic
+  /usr/libexec/PlistBuddy -c "Delete :CFBundleIconName" "$app_bundle/Contents/Info.plist"
+else
+  ./tools/build-app-icon.sh "$app_bundle/Contents/Resources" "$app_name"
+fi
 rm -rf "$app_bundle/Contents/Resources/en.lproj" "$app_bundle/Contents/Resources/zh-Hans.lproj" "$app_bundle/Contents/Resources/ru.lproj"
 xcstringstool="$(xcrun --find xcstringstool)"
 "$xcstringstool" compile apps/macos/Localizable.xcstrings \
