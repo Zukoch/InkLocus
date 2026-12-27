@@ -941,7 +941,12 @@ struct M13Tests {
 
         // 1. 画布全屏铺满，悬浮控制条为居中原生液态玻璃胶囊（非全宽黑条）。
         #expect(focus.canvas.frame == focus.bounds)
-        #expect(focus.inspectionBarFloatingView.glassView.style == .regular)
+        if #available(macOS 26.0, *) {
+            #expect((focus.inspectionBarFloatingView.glassView as? NSGlassEffectView)?.style == .regular)
+        } else {
+            #expect(focus.inspectionBarFloatingView.glassView == nil)
+            #expect(focus.inspectionBarFloatingView.isUsingOpaqueFallback)
+        }
         #expect(focus.inspectionBarFrame.width < focus.bounds.width - 100)
         #expect(focus.inspectionBarFrame.minY >= focus.inspectionTopInset)
         #expect(!(focus.inspectionPinButton.accessibilityLabel() ?? "").isEmpty)

@@ -11,7 +11,15 @@ for arg in "$@"; do
   esac
 done
 export PATH="$HOME/.rustup/toolchains/stable-aarch64-apple-darwin/bin:$PATH"
-export MACOSX_DEPLOYMENT_TARGET=26.0
+if (( inklocus )); then
+  export MACOSX_DEPLOYMENT_TARGET=14.0
+  export INKLOCUS_MACOS14=1
+  export CARGO_TARGET_DIR="$PWD/target/compat14"
+else
+  export MACOSX_DEPLOYMENT_TARGET=26.0
+  unset INKLOCUS_MACOS14
+fi
+cargo_target_dir="${CARGO_TARGET_DIR:-$PWD/target}"
 # 绕过 macOS 27 上 Rust 剥离调试符号导致的 LINKEDIT 对齐问题。
 export CARGO_PROFILE_RELEASE_STRIP=none
 # 保留调用方的 Rust 参数，用分隔符传递，避免带空格的目录被拆开。
@@ -50,7 +58,7 @@ fi
 cargo build --release -p hortus-ffi "${ffi_features[@]}"
 cargo build --release -p hortus-cli "${cli_features[@]}"
 cargo run --release -p hortus-ffi --features "${(j:,:)bindgen_features}" --bin hortus-bindgen -- generate \
-  --library target/release/libhortus_ffi.dylib --language swift \
+  --library "$cargo_target_dir/release/libhortus_ffi.dylib" --language swift \
   --config crates/hortus-ffi/uniffi.toml --out-dir apps/apple/Generated/bindings
 mkdir -p apps/apple/Generated/HortusCore apps/apple/Generated/HortusFFI
 cp apps/apple/Generated/bindings/HortusCore.swift apps/apple/Generated/HortusCore/
@@ -66,22 +74,24 @@ if (( inklocus )); then
   info_plist=apps/macos/InkLocus-Info.plist
 fi
 app_bundle="build/$app_name.app"
+if (( inklocus )); then app_bundle="build/InkLocus-compat14.app"; fi
 if (( debug_inspection )); then
   build_configuration=debug
   app_bundle="build/$app_name-debug.app"
+  if (( inklocus )); then app_bundle="build/InkLocus-compat14-debug.app"; fi
   export HORTUS_DEBUG_INSPECTION=1
 else
   unset HORTUS_DEBUG_INSPECTION
 fi
-swift build --package-path apps/macos -c "$build_configuration" \
-  -Xswiftc -warnings-as-errors -Xlinker "$PWD/target/release/libhortus_ffi.a" \
+swift build --package-path apps/macos --jobs "${SWIFT_BUILD_JOBS:-2}" -c "$build_configuration" \
+  -Xswiftc -warnings-as-errors -Xlinker "$cargo_target_dir/release/libhortus_ffi.a" \
   -Xlinker -framework -Xlinker CoreFoundation -Xlinker -framework -Xlinker CoreServices \
   -Xlinker -framework -Xlinker Security -Xlinker -liconv
 mkdir -p "$app_bundle/Contents/MacOS" "$app_bundle/Contents/Helpers" "$app_bundle/Contents/Resources"
 cp "apps/macos/.build/$build_configuration/Hortus" "$app_bundle/Contents/MacOS/$app_name"
 # 最终链接后再剥离本地符号，保留全局符号供崩溃报告使用。
 if (( ! debug_inspection )); then strip -x "$app_bundle/Contents/MacOS/$app_name"; fi
-cp target/release/hortus "$app_bundle/Contents/Helpers/$helper_name"
+cp "$cargo_target_dir/release/hortus" "$app_bundle/Contents/Helpers/$helper_name"
 if (( ! debug_inspection )); then strip -x "$app_bundle/Contents/Helpers/$helper_name"; fi
 chmod 755 "$app_bundle/Contents/Helpers/$helper_name"
 cp "$info_plist" "$app_bundle/Contents/Info.plist"

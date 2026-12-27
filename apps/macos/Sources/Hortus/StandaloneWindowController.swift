@@ -142,7 +142,7 @@ final class StandaloneSplitViewController: NSSplitViewController {
         }
         let detail = NSSplitViewItem(viewController: detailHost)
         detail.minimumThickness = Self.minimumDetailWidth
-        detail.automaticallyAdjustsSafeAreaInsets = true
+        if #available(macOS 26.0, *) { detail.automaticallyAdjustsSafeAreaInsets = true }
         detail.titlebarSeparatorStyle = .none
         detail.holdingPriority = .defaultLow
         let outline = NSSplitViewItem(inspectorWithViewController: outlineHost)
@@ -151,7 +151,7 @@ final class StandaloneSplitViewController: NSSplitViewController {
         outline.canCollapse = true
         outline.canCollapseFromWindowResize = false
         outline.allowsFullHeightLayout = true
-        outline.automaticallyAdjustsSafeAreaInsets = true
+        if #available(macOS 26.0, *) { outline.automaticallyAdjustsSafeAreaInsets = true }
         outline.titlebarSeparatorStyle = .none
         outline.holdingPriority = .defaultLow + 10
         addSplitViewItem(detail)

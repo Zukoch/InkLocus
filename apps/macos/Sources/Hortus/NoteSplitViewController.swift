@@ -214,7 +214,7 @@ final class NoteSplitViewController: NSSplitViewController {
         item.canCollapse = false
         item.canCollapseFromWindowResize = false
         item.allowsFullHeightLayout = true
-        item.automaticallyAdjustsSafeAreaInsets = true
+        if #available(macOS 26.0, *) { item.automaticallyAdjustsSafeAreaInsets = true }
         item.titlebarSeparatorStyle = .none
         item.holdingPriority = .defaultLow
         return PaneEntry(paneID: paneID, host: host, item: item)

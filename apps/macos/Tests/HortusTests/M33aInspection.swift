@@ -132,10 +132,17 @@ enum M33aInspection {
         let noteSplitBehaviors = noteSplit?.splitViewItems.map { behaviorName($0.behavior) } ?? []
         let shadowCount = themeViews.filter { String(describing: type(of: $0)).contains("_NSSplitViewShadowView") }.count
         let dividerCount = themeViews.filter { String(describing: type(of: $0)).contains("NSSplitDividerView") }.count
-        let sidebarGlassCount = content.filter {
-            $0 is NSGlassEffectView && hasAncestor($0, matching: "_NSSplitViewItemViewWrapper")
-        }.count
-        let totalGlassCount = content.filter { $0 is NSGlassEffectView }.count
+        let sidebarGlassCount: Int
+        let totalGlassCount: Int
+        if #available(macOS 26.0, *) {
+            sidebarGlassCount = content.filter {
+                $0 is NSGlassEffectView && hasAncestor($0, matching: "_NSSplitViewItemViewWrapper")
+            }.count
+            totalGlassCount = content.filter { $0 is NSGlassEffectView }.count
+        } else {
+            sidebarGlassCount = 0
+            totalGlassCount = 0
+        }
         let allPlatters = themeViews.filter { String(describing: type(of: $0)).contains("NSToolbarPlatterView") }
         let visibleTitlebarBackgroundCount = themeViews.filter {
             String(describing: type(of: $0)).contains("NSTitlebarBackgroundView") && !$0.isHidden

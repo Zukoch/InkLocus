@@ -20,7 +20,7 @@ struct RegionView: View {
                 ScrollView {
                     groupStack(groups, totalHeight: minimum, overflowScrolling: true)
                 }
-                .scrollEdgeEffectStyle(.soft, for: .vertical)
+                .compatibilitySoftScrollEdges()
             } else {
                 groupStack(groups, totalHeight: totalHeight, overflowScrolling: false)
             }
@@ -68,18 +68,40 @@ struct RegionView: View {
                                                     deltaY: value.translation.height, totalHeight: totalHeight)
                     }
             )
-            .pointerStyle(.rowResize)
+            .compatibilityRowResizePointer()
             .accessibilityHidden(true)
     }
 }
 
 extension View {
     @ViewBuilder
-    func sidebarScrollEdges(isTopGroup: Bool) -> some View {
-        if isTopGroup {
+    func compatibilitySoftScrollEdges() -> some View {
+        if #available(macOS 26.0, *) {
             scrollEdgeEffectStyle(.soft, for: .vertical)
         } else {
-            scrollEdgeEffectHidden(true, for: .top)
+            self
+        }
+    }
+
+    @ViewBuilder
+    func compatibilityRowResizePointer() -> some View {
+        if #available(macOS 15.0, *) {
+            pointerStyle(.rowResize)
+        } else {
+            self
+        }
+    }
+
+    @ViewBuilder
+    func sidebarScrollEdges(isTopGroup: Bool) -> some View {
+        if #available(macOS 26.0, *) {
+            if isTopGroup {
+                scrollEdgeEffectStyle(.soft, for: .vertical)
+            } else {
+                scrollEdgeEffectHidden(true, for: .top)
+            }
+        } else {
+            self
         }
     }
 }
@@ -174,7 +196,17 @@ struct DropZone<S: Shape>: ViewModifier {
         self.action = action
     }
 
+    @ViewBuilder
     func body(content: Content) -> some View {
+        if #available(macOS 26.0, *) {
+            modernBody(content: content)
+        } else {
+            content
+        }
+    }
+
+    @available(macOS 26.0, *)
+    private func modernBody(content: Content) -> some View {
         content
             .overlay {
                 if enabled && (targeted || idleVisible) {
@@ -424,7 +456,11 @@ enum SidebarToolMenu {
             super.init(title: title, action: #selector(invoke), keyEquivalent: "")
             target = self
             image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
-            self.subtitle = subtitle
+            if #available(macOS 14.4, *) {
+                self.subtitle = subtitle
+            } else if let subtitle, !subtitle.isEmpty {
+                self.title = title + " — " + subtitle
+            }
             isEnabled = enabled
         }
 
@@ -750,7 +786,18 @@ private struct ToolbarToolDrag: ViewModifier {
     @Environment(Layout.self) private var layout
     let tool: ToolID
 
+    @ViewBuilder
     func body(content: Content) -> some View {
+        if #available(macOS 26.0, *) {
+            modernBody(content: content)
+        } else {
+            // Right-click panel relocation remains available on older systems.
+            content
+        }
+    }
+
+    @available(macOS 26.0, *)
+    private func modernBody(content: Content) -> some View {
         content
             .draggable(tool.token)
             .onDragSessionUpdated { session in

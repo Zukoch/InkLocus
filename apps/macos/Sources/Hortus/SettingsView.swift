@@ -785,7 +785,7 @@ private struct AgentSettingsView: View {
                         }
                     }
                 }
-                .scrollEdgeEffectStyle(.soft, for: .vertical)
+                .compatibilitySoftScrollEdges()
                 .onChange(of: advancedExpanded) { _, expanded in
                     guard expanded else { return }
                     Task { @MainActor in

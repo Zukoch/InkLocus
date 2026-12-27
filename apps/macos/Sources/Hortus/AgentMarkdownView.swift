@@ -951,7 +951,7 @@ struct AgentMessageBodyView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .onGeometryChange(for: CGFloat.self) { proxy in
             proxy.size.width
-        } action: { _, width in
+        } action: { width in
             guard width.isFinite, width > 1 else { return }
             let clamped = max(120, floor(width))
             if abs(clamped - availableWidth) > 1.0 {

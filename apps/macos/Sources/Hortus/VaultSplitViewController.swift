@@ -209,13 +209,13 @@ final class VaultSplitViewController: NSSplitViewController {
         sidebar.canCollapse = true
         sidebar.canCollapseFromWindowResize = false
         sidebar.allowsFullHeightLayout = true
-        sidebar.automaticallyAdjustsSafeAreaInsets = true
+        if #available(macOS 26.0, *) { sidebar.automaticallyAdjustsSafeAreaInsets = true }
         sidebar.titlebarSeparatorStyle = .none
         sidebar.holdingPriority = .defaultLow + 10
 
         let detailItem = NSSplitViewItem(viewController: detailController)
         detailItem.minimumThickness = Self.minimumDetailWidth
-        detailItem.automaticallyAdjustsSafeAreaInsets = true
+        if #available(macOS 26.0, *) { detailItem.automaticallyAdjustsSafeAreaInsets = true }
         detailItem.titlebarSeparatorStyle = .none
         detailItem.holdingPriority = .defaultLow
 
@@ -225,7 +225,7 @@ final class VaultSplitViewController: NSSplitViewController {
         inspector.canCollapse = true
         inspector.canCollapseFromWindowResize = false
         inspector.allowsFullHeightLayout = true
-        inspector.automaticallyAdjustsSafeAreaInsets = true
+        if #available(macOS 26.0, *) { inspector.automaticallyAdjustsSafeAreaInsets = true }
         inspector.titlebarSeparatorStyle = .none
         inspector.holdingPriority = .defaultLow + 10
 

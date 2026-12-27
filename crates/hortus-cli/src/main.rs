@@ -470,7 +470,7 @@ fn main() -> std::process::ExitCode {
         }
         Ok(Command::Version) => {
             if cfg!(feature = "inklocus") {
-                println!("inklocus 0.4.0");
+                println!("inklocus 0.5.0");
             } else {
                 println!("hortus {}", env!("CARGO_PKG_VERSION"));
             }

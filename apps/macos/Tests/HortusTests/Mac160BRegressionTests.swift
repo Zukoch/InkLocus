@@ -358,7 +358,11 @@ struct Mac160BRegressionTests {
             increasedContrastOverride: true,
             reduceTransparencyOverride: false
         )
-        #expect(!defaultMod.usesOpaqueFallback)
+        if #available(macOS 26.0, *) {
+            #expect(!defaultMod.usesOpaqueFallback)
+        } else {
+            #expect(defaultMod.usesOpaqueFallback)
+        }
         #expect(reducedMod.usesOpaqueFallback)
         #expect(highContrastMod.usesOpaqueFallback)
 
@@ -370,20 +374,25 @@ struct Mac160BRegressionTests {
         ChromeGlassFloatingBar.reduceTransparencyOverrideForTesting = false
         ChromeGlassFloatingBar.increasedContrastOverrideForTesting = false
         tableBar.updateSurfaceStyle()
-        #expect(!tableBar.isUsingOpaqueFallback)
-        #expect(!tableBar.glassView.isHidden)
+        if #available(macOS 26.0, *) {
+            #expect(!tableBar.isUsingOpaqueFallback)
+            #expect(tableBar.glassView?.isHidden == false)
+        } else {
+            #expect(tableBar.isUsingOpaqueFallback)
+            #expect(tableBar.glassView == nil)
+        }
 
         ChromeGlassFloatingBar.reduceTransparencyOverrideForTesting = true
         tableBar.updateSurfaceStyle()
         #expect(tableBar.isUsingOpaqueFallback)
-        #expect(tableBar.glassView.isHidden)
+        #expect(tableBar.glassView?.isHidden ?? true)
         #expect((tableBar.layer?.borderWidth ?? 0) >= 1.0)
 
         ChromeGlassFloatingBar.reduceTransparencyOverrideForTesting = false
         ChromeGlassFloatingBar.increasedContrastOverrideForTesting = true
         tableBar.updateSurfaceStyle()
         #expect(tableBar.isUsingOpaqueFallback)
-        #expect(tableBar.glassView.isHidden)
+        #expect(tableBar.glassView?.isHidden ?? true)
         #expect((tableBar.layer?.borderWidth ?? 0) >= 1.0)
 
         // 3. AgentPanelView 展开工具详情不嵌套竖向 ScrollView

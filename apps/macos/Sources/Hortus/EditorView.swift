@@ -199,7 +199,7 @@ private struct EditorTabsContent: View {
         let increased = contrast == .increased || contrastOverride
         if workspace.isMultiPane, !tabs.isEmpty {
             let slots = resolvedPaneSlots()
-            GlassEffectContainer(spacing: 8) {
+            CompatibilityGlassGroup(spacing: 8) {
                 ZStack(alignment: .leading) {
                     ForEach(slots) { slot in
                         if let pane = workspace.pane(id: slot.paneID) {

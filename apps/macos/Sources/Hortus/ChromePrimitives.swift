@@ -22,14 +22,14 @@ struct ChromeGlassSurfaceModifier<S: InsettableShape>: ViewModifier {
     var usesOpaqueFallback: Bool {
         let increased = increasedContrastOverride ?? (contrast == .increased || contrastOverride)
         let reduced = reduceTransparencyOverride ?? reduceTransparency
-        return increased || reduced
+        if #available(macOS 26.0, *) { return increased || reduced }
+        return true
     }
 
     func body(content: Content) -> some View {
         let dark = darkOverride ?? (colorScheme == .dark)
         let increased = increasedContrastOverride ?? (contrast == .increased || contrastOverride)
-        let reduced = reduceTransparencyOverride ?? reduceTransparency
-        let fallback = increased || reduced
+        let fallback = usesOpaqueFallback
 
         if fallback {
             content
@@ -43,7 +43,7 @@ struct ChromeGlassSurfaceModifier<S: InsettableShape>: ViewModifier {
                         lineWidth: ChromeMetrics.hairlineBorderWidth(increasedContrast: true)
                     )
                 }
-        } else {
+        } else if #available(macOS 26.0, *) {
             content
                 .glassEffect(interactive ? .regular.interactive() : .regular, in: shape)
                 .overlay {
@@ -54,6 +54,22 @@ struct ChromeGlassSurfaceModifier<S: InsettableShape>: ViewModifier {
                         )
                     }
                 }
+        } else {
+            // Defensive path for older systems even if accessibility state changes.
+            content.background(.regularMaterial, in: shape)
+        }
+    }
+}
+
+struct CompatibilityGlassGroup<Content: View>: View {
+    let spacing: CGFloat
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        if #available(macOS 26.0, *) {
+            GlassEffectContainer(spacing: spacing, content: content)
+        } else {
+            content()
         }
     }
 }
@@ -94,7 +110,7 @@ class ChromeGlassFloatingBar: NSView {
         override var isFlipped: Bool { true }
     }
 
-    let glassView = NSGlassEffectView()
+    let glassView: NSView?
     let barContentView = FlippedContentView()
     nonisolated(unsafe) private var accessibilityObserver: NSObjectProtocol?
     var barCornerRadius: CGFloat {
@@ -108,25 +124,33 @@ class ChromeGlassFloatingBar: NSView {
     override var isFlipped: Bool { true }
 
     var isUsingOpaqueFallback: Bool {
-        Self.resolveAccessibilityState(for: effectiveAppearance).usesOpaqueFallback
+        glassView == nil || Self.resolveAccessibilityState(for: effectiveAppearance).usesOpaqueFallback
     }
 
     init(cornerRadius: CGFloat, frame frameRect: NSRect = .zero) {
         self.barCornerRadius = cornerRadius
+        if #available(macOS 26.0, *) {
+            glassView = NSGlassEffectView()
+        } else {
+            glassView = nil
+        }
         super.init(frame: frameRect)
         wantsLayer = true
         layer?.masksToBounds = true
 
-        glassView.style = .regular
-        glassView.tintColor = nil
-        glassView.cornerRadius = cornerRadius
-        glassView.autoresizingMask = [.width, .height]
-        glassView.frame = bounds
-        addSubview(glassView)
-
         barContentView.autoresizingMask = [.width, .height]
         barContentView.frame = bounds
-        glassView.contentView = barContentView
+        if #available(macOS 26.0, *), let glass = glassView as? NSGlassEffectView {
+            glass.style = .regular
+            glass.tintColor = nil
+            glass.cornerRadius = cornerRadius
+            glass.autoresizingMask = [.width, .height]
+            glass.frame = bounds
+            addSubview(glass)
+            glass.contentView = barContentView
+        } else {
+            addSubview(barContentView)
+        }
 
         accessibilityObserver = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification,
@@ -148,7 +172,7 @@ class ChromeGlassFloatingBar: NSView {
 
     override func layout() {
         super.layout()
-        glassView.frame = bounds
+        glassView?.frame = bounds
         if barContentView.superview === self {
             barContentView.frame = bounds
         }
@@ -162,37 +186,37 @@ class ChromeGlassFloatingBar: NSView {
     func updateSurfaceStyle() {
         let state = Self.resolveAccessibilityState(for: effectiveAppearance)
         effectiveAppearance.performAsCurrentDrawingAppearance {
-            glassView.cornerRadius = barCornerRadius
             layer?.cornerRadius = barCornerRadius
-            if state.usesOpaqueFallback {
-                if glassView.contentView === barContentView {
-                    glassView.contentView = nil
+            if #available(macOS 26.0, *), let glass = glassView as? NSGlassEffectView {
+                glass.cornerRadius = barCornerRadius
+                if !state.usesOpaqueFallback {
+                    glass.isHidden = false
+                    if glass.contentView !== barContentView {
+                        barContentView.removeFromSuperview()
+                        barContentView.frame = glass.bounds
+                        glass.contentView = barContentView
+                    }
+                    layer?.backgroundColor = NSColor.clear.cgColor
+                    layer?.borderWidth = 0
+                    layer?.borderColor = nil
+                    return
                 }
-                glassView.isHidden = true
-                if barContentView.superview !== self {
-                    barContentView.frame = bounds
-                    addSubview(barContentView)
+                if glass.contentView === barContentView {
+                    glass.contentView = nil
                 }
-                layer?.backgroundColor = ChromePalette.nsOpaqueFloatingSurface(
-                    dark: state.dark,
-                    increasedContrast: state.increasedContrast
-                ).cgColor
-                layer?.borderWidth = ChromeMetrics.hairlineBorderWidth(increasedContrast: true)
-                layer?.borderColor = ChromePalette.nsFloatingSurfaceBorder(
-                    dark: state.dark,
-                    increasedContrast: true
-                ).cgColor
-            } else {
-                glassView.isHidden = false
-                if glassView.contentView !== barContentView {
-                    barContentView.removeFromSuperview()
-                    barContentView.frame = glassView.bounds
-                    glassView.contentView = barContentView
-                }
-                layer?.backgroundColor = NSColor.clear.cgColor
-                layer?.borderWidth = 0
-                layer?.borderColor = nil
+                glass.isHidden = true
             }
+            if barContentView.superview !== self {
+                barContentView.frame = bounds
+                addSubview(barContentView)
+            }
+            layer?.backgroundColor = ChromePalette.nsOpaqueFloatingSurface(
+                dark: state.dark, increasedContrast: state.increasedContrast
+            ).cgColor
+            layer?.borderWidth = ChromeMetrics.hairlineBorderWidth(increasedContrast: true)
+            layer?.borderColor = ChromePalette.nsFloatingSurfaceBorder(
+                dark: state.dark, increasedContrast: true
+            ).cgColor
         }
     }
 

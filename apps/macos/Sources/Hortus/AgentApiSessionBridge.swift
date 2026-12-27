@@ -1,6 +1,5 @@
 import Foundation
 import HortusCore
-import Synchronization
 
 enum AgentPanelProfile: Sendable {
     case cli(StructuredAgentProfileInfo)
@@ -150,7 +149,7 @@ final class AgentApiSessionBridge: Sendable {
     private let adapter: String
     private let localSessionID: String
     private let staging: URL
-    private let controls: Mutex<AgentSessionControlsInfo>
+    private let controls: CompatibilityLock<AgentSessionControlsInfo>
 
     private init(handle: ApiAgentSessionHandle, adapter: String, localSessionID: String,
                  staging: URL, model: String, availableModels: [String], effort: String?,
@@ -164,7 +163,7 @@ final class AgentApiSessionBridge: Sendable {
             currentModel: model,
             thoughtLevels: thoughtLevels
         )
-        controls = Mutex(AgentSessionControlsInfo(models: options, thoughtLevels: thoughtLevels,
+        controls = CompatibilityLock(AgentSessionControlsInfo(models: options, thoughtLevels: thoughtLevels,
             currentModelId: model, currentThoughtLevelId: effort ?? "default",
             modelConfigId: nil, thoughtLevelConfigId: nil))
     }
@@ -316,7 +315,7 @@ final class AgentApiSessionBridge: Sendable {
         controls.withLock { $0.currentThoughtLevelId = level }
     }
 
-    private let closedLock = Mutex(false)
+    private let closedLock = CompatibilityLock(false)
 
     func close() throws {
         let shouldClose = closedLock.withLock { closed -> Bool in

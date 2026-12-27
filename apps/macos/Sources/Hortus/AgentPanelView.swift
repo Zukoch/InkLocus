@@ -240,6 +240,7 @@ struct AgentPanelView: View {
     @State private var lastHandledForceScrollRequest = 0
     @State private var leftBottomDuringForceScroll = false
     @State private var panelWidth: CGFloat = 368
+    @State private var previousLegacyMetrics: ScrollAnchorMetrics?
 
     init(model: AgentPanelModel, historyPresented: Binding<Bool>? = nil, isTopGroup: Bool = true) {
         self.model = model
@@ -597,42 +598,7 @@ struct AgentPanelView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
             ScrollViewReader { proxy in
-                ScrollView(.vertical) {
-                    LazyVStack(alignment: .leading, spacing: 12) {
-                        ForEach(model.timeline) { item in
-                            timelineRow(item)
-                        }
-                        Color.clear
-                            .frame(height: 1)
-                            .id("agent-timeline-bottom")
-                    }
-                    .padding(.horizontal, 12)
-                    .padding(.top, 8)
-                    .padding(.bottom, 12)
-                }
-                .defaultScrollAnchor(.bottom, for: .initialOffset)
-                .sidebarScrollEdges(isTopGroup: isTopGroup)
-                .onScrollGeometryChange(for: ScrollAnchorMetrics.self) { geometry in
-                    let visibleBottom = geometry.visibleRect.maxY
-                    let viewportHeight = max(geometry.visibleRect.height, geometry.containerSize.height)
-                    let nearBottom = geometry.contentSize.height <= viewportHeight + 8
-                        || visibleBottom >= geometry.contentSize.height - 28
-                    return ScrollAnchorMetrics(
-                        nearBottom: nearBottom,
-                        contentHeight: geometry.contentSize.height.rounded(),
-                        contentOffsetY: geometry.contentOffset.y.rounded()
-                    )
-                } action: { old, new in
-                    if new.nearBottom {
-                        stickToBottom = true
-                    } else if new.contentOffsetY < old.contentOffsetY - 1 {
-                        if old.nearBottom { leftBottomDuringForceScroll = true }
-                        stickToBottom = false
-                    } else if stickToBottom, new.contentHeight > old.contentHeight + 1 {
-                        // 内容增长时，向下移动的视口也可能暂时落后于新底部。
-                        proxy.scrollTo("agent-timeline-bottom", anchor: .bottom)
-                    }
-                }
+                timelineScroll(proxy: proxy)
                 .task(id: model.forceScrollToBottomRequest) {
                     let request = model.forceScrollToBottomRequest
                     guard request > 0 else { return }
@@ -653,6 +619,77 @@ struct AgentPanelView: View {
                     }
                 }
             }
+        }
+    }
+
+    private var timelineContent: some View {
+        LazyVStack(alignment: .leading, spacing: 12) {
+            ForEach(model.timeline) { item in
+                timelineRow(item)
+            }
+            Color.clear
+                .frame(height: 1)
+                .id("agent-timeline-bottom")
+        }
+        .padding(.horizontal, 12)
+        .padding(.top, 8)
+        .padding(.bottom, 12)
+    }
+
+    @ViewBuilder
+    private func timelineScroll(proxy: ScrollViewProxy) -> some View {
+        if #available(macOS 15.0, *) {
+            ScrollView(.vertical) { timelineContent }
+                .defaultScrollAnchor(.bottom, for: .initialOffset)
+                .sidebarScrollEdges(isTopGroup: isTopGroup)
+                .onScrollGeometryChange(for: ScrollAnchorMetrics.self) { geometry in
+                    let visibleBottom = geometry.visibleRect.maxY
+                    let viewportHeight = max(geometry.visibleRect.height, geometry.containerSize.height)
+                    let nearBottom = geometry.contentSize.height <= viewportHeight + 8
+                        || visibleBottom >= geometry.contentSize.height - 28
+                    return ScrollAnchorMetrics(
+                        nearBottom: nearBottom,
+                        contentHeight: geometry.contentSize.height.rounded(),
+                        contentOffsetY: geometry.contentOffset.y.rounded()
+                    )
+                } action: { old, new in
+                    applyScrollMetrics(old: old, new: new, proxy: proxy)
+                }
+        } else {
+            GeometryReader { viewport in
+                let viewportHeight = viewport.size.height
+                ScrollView(.vertical) {
+                    timelineContent
+                        .onGeometryChange(for: ScrollAnchorMetrics.self) { geometry in
+                            let height = geometry.size.height
+                            let offset = -geometry.frame(in: .named("agent-legacy-scroll")).minY
+                            return ScrollAnchorMetrics(
+                                nearBottom: height <= viewportHeight + 8 || offset + viewportHeight >= height - 28,
+                                contentHeight: height.rounded(),
+                                contentOffsetY: offset.rounded()
+                            )
+                        } action: { new in
+                            if let old = previousLegacyMetrics {
+                                applyScrollMetrics(old: old, new: new, proxy: proxy)
+                            }
+                            previousLegacyMetrics = new
+                        }
+                }
+                .coordinateSpace(name: "agent-legacy-scroll")
+                .defaultScrollAnchor(.bottom)
+            }
+            .onDisappear { previousLegacyMetrics = nil }
+        }
+    }
+
+    private func applyScrollMetrics(old: ScrollAnchorMetrics, new: ScrollAnchorMetrics, proxy: ScrollViewProxy) {
+        if new.nearBottom {
+            stickToBottom = true
+        } else if new.contentOffsetY < old.contentOffsetY - 1 {
+            if old.nearBottom { leftBottomDuringForceScroll = true }
+            stickToBottom = false
+        } else if stickToBottom, new.contentHeight > old.contentHeight + 1 {
+            proxy.scrollTo("agent-timeline-bottom", anchor: .bottom)
         }
     }
 

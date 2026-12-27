@@ -1,6 +1,5 @@
 import Darwin
 import Foundation
-import Synchronization
 
 protocol AgentApiSecretStore: Sendable {
     func readKey(profileID: String) throws -> String?
@@ -30,7 +29,7 @@ final class FileAgentApiSecretStore: AgentApiSecretStore {
         let keys: [String: String]
     }
 
-    private struct FileStamp: Equatable {
+    private struct FileStamp: Equatable, Sendable {
         let dev: dev_t
         let ino: ino_t
         let size: off_t
@@ -46,7 +45,7 @@ final class FileAgentApiSecretStore: AgentApiSecretStore {
         }
     }
 
-    private struct State {
+    private struct State: Sendable {
         var loaded = false
         var stamp: FileStamp?
         var keys: [String: String] = [:]
@@ -54,7 +53,7 @@ final class FileAgentApiSecretStore: AgentApiSecretStore {
 
     static let shared = FileAgentApiSecretStore()
     let fileURL: URL
-    private let state = Mutex(State())
+    private let state = CompatibilityLock(State())
 
     init(fileURL: URL = defaultFileURL()) {
         self.fileURL = fileURL
@@ -352,7 +351,7 @@ final class FileAgentApiSecretStore: AgentApiSecretStore {
 
 #if DEBUG
 final class InMemoryAgentApiSecretStore: AgentApiSecretStore {
-    private let keys = Mutex<[String: String]>([:])
+    private let keys = CompatibilityLock<[String: String]>([:])
 
     func readKey(profileID: String) -> String? {
         keys.withLock { $0[profileID] }

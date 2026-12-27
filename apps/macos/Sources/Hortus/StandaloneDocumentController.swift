@@ -3,7 +3,6 @@ import Foundation
 import HortusApple
 import HortusCore
 import SwiftUI
-import Synchronization
 
 /// 单文件非递归监听订阅：独立阻塞线程等待 `StandaloneFileWatchHandle`，关闭时立即唤醒并 join 线程，确保零泄漏。
 final class StandaloneFileWatchSubscription: Sendable {
@@ -66,7 +65,7 @@ final class StandaloneFileWatchSubscription: Sendable {
 /// 在同一串行队列上创建和关闭监听。即使主线程正在等待退出，也能收回刚返回的句柄。
 final class StandaloneWatch: Sendable {
     private let queue = DispatchQueue(label: "app.hortus.standalone.watch", qos: .userInitiated)
-    private let subscription = Mutex<StandaloneFileWatchSubscription?>(nil)
+    private let subscription = CompatibilityLock<StandaloneFileWatchSubscription?>(nil)
 
     init(open: @escaping @Sendable () throws -> StandaloneFileWatchHandle,
          onChange: @escaping @Sendable (String) -> Void) {
