@@ -503,7 +503,7 @@ enum AgentProtocolBridge {
            !rawCLI.isEmpty,
            CLIHelper.isExecutableRegularFile(atPath: rawCLI) {
             mcp.append(AgentMcpStdioSpec(
-                name: "hortus",
+                name: ProductIdentity.current.cliName,
                 command: rawCLI,
                 args: ["mcp", "--vault", vaultRoot],
                 env: [:]

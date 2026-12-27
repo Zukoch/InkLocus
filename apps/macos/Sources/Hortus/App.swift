@@ -355,7 +355,7 @@ private struct HortusCommands: Commands {
         let availability = HortusCommandAvailability(application: application)
         let format = MarkdownMenuTarget(application: application)
         CommandGroup(replacing: .appInfo) {
-            Button("About Hortus") { delegate.showAboutPanel() }
+            Button(L10n.string("About %@", ProductIdentity.current.name)) { delegate.showAboutPanel() }
         }
         CommandGroup(replacing: .undoRedo) {
             Button("Undo") {
@@ -375,6 +375,17 @@ private struct HortusCommands: Commands {
                 workspace.requestNewNote()
             }
             .keyboardShortcut("n", modifiers: .command)
+            .disabled(!availability.canNewNote)
+            Menu(L10n.string("New from Template")) {
+                ForEach(ResearchTemplate.allCases, id: \.self) { template in
+                    Button {
+                        guard standalone == nil else { return }
+                        workspace.requestNewNoteFromTemplate(template)
+                    } label: {
+                        Label(L10n.string(template.titleKey), systemImage: template.icon)
+                    }
+                }
+            }
             .disabled(!availability.canNewNote)
             Button("New Folder…") {
                 guard standalone == nil else { return }
@@ -490,6 +501,13 @@ private struct HortusCommands: Commands {
             .keyboardShortcut("d", modifiers: [.shift, .command])
             .disabled(!availability.canFocusDiagram)
             Divider()
+            Toggle(L10n.string("Writing Focus"), isOn: Binding(
+                get: { layout.writingFocus.isActive },
+                set: { value in layout.writingFocus.isActive = value }
+            ))
+            .keyboardShortcut("j", modifiers: [.option, .command])
+            .disabled(standalone != nil || workspace.root == nil)
+            Divider()
             Toggle("Left Sidebar", isOn: shown(.left))
                 .keyboardShortcut("s", modifiers: [.control, .command])
                 .disabled(!availability.canToggleLeftSidebar)
@@ -570,8 +588,12 @@ private struct HortusCommands: Commands {
             Button(L10n.string("Copy MCP Configuration")) { workspace.copyMCPConfigurationFromMenu() }
         }
         CommandGroup(replacing: .help) {
-            Button("Hortus on GitHub") { delegate.helpMenuActions.open(.repository) }
-            Button("Report an Issue…") { delegate.helpMenuActions.open(.issues) }
+            Button(L10n.string(ProductIdentity.current.isInkLocus ? "Upstream Hortus on GitHub" : "Hortus on GitHub")) {
+                delegate.helpMenuActions.open(.repository)
+            }
+            Button(L10n.string(ProductIdentity.current.isInkLocus ? "Upstream Issue Tracker" : "Report an Issue…")) {
+                delegate.helpMenuActions.open(.issues)
+            }
             Divider()
             Button("View License") { delegate.helpMenuActions.open(.license) }
                 .disabled(delegate.helpMenuActions.url(for: .license) == nil)
@@ -701,7 +723,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         ]
         let repository = "https://github.com/groundgrounder/Hortus"
         let credits = NSMutableAttributedString(
-            string: "\(L10n.string("Licensed under AGPL-3.0-only."))\n",
+            string: (ProductIdentity.current.isInkLocus ? L10n.string("InkLocus is derived from Hortus.") + "\n" : "") +
+                "\(L10n.string("Licensed under AGPL-3.0-only."))\n",
             attributes: attributes)
         var link = attributes
         link[.link] = URL(string: repository)
@@ -718,7 +741,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         let existingWindowNumbers = Set(NSApp.windows.map(\.windowNumber))
         NSApp.orderFrontStandardAboutPanel(options: [
-            .applicationName: "Hortus",
+            .applicationName: ProductIdentity.current.name,
             .applicationVersion: "v\(version)",
             .version: build,
             .credits: credits,

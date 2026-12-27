@@ -155,6 +155,7 @@ final class Layout {
     /// 每个窗口独占自己的工具组、顺序和选中状态。
     var groups: [Region: [PanelGroup]] { didSet { onChange?() } }
     var visible: [Region: Bool] = [:] { didSet { onChange?() } }
+    var writingFocus = WritingFocusState()
     var size: [Region: CGFloat] = [:] { didSet { onSizeChange?(); onChange?() } }
     @ObservationIgnored var onChange: (() -> Void)?
     @ObservationIgnored var onSizeChange: (() -> Void)?
@@ -187,6 +188,7 @@ final class Layout {
     }
 
     func reset() {
+        writingFocus.isActive = false
         let removed = groups.values.flatMap { $0 }
         let rightGroup = PanelGroup(
             tabs: [.tool(.outline), .tool(.backlinks), .tool(.changes), .tool(.agent)],
@@ -220,7 +222,9 @@ final class Layout {
         }
     }
 
-    func isShown(_ region: Region) -> Bool { (visible[region] ?? true) && !availableGroups(in: region).isEmpty }
+    func isShown(_ region: Region) -> Bool {
+        writingFocus.isVisible(configured: (visible[region] ?? true) && !availableGroups(in: region).isEmpty)
+    }
 
     func region(containing tool: ToolID) -> Region? {
         Region.allCases.first { region in self.groups(in: region).contains { $0.tabs.contains(tool) } }
@@ -283,6 +287,7 @@ final class Layout {
     @discardableResult
     func reveal(_ tool: ToolID) -> Bool {
         guard let (region, index) = locateTool(tool) else { return false }
+        writingFocus.isActive = false
         groups[region]![index].selected = tool
         visible[region] = true
         noteSelection(tool)
@@ -301,6 +306,7 @@ final class Layout {
     /// 显示区域；区域为空时补一个默认工具，保证 + 始终可达。
     @discardableResult
     func ensureGroup(in region: Region) -> ToolID? {
+        writingFocus.isActive = false
         visible[region] = true
         guard availableGroups(in: region).isEmpty else { return nil }
         let preferred: [StaticTool] = switch region {

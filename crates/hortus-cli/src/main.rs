@@ -461,11 +461,19 @@ fn finish(result: Result<(), String>) -> std::process::ExitCode {
 fn main() -> std::process::ExitCode {
     match arguments() {
         Ok(Command::Usage) => {
-            println!("{USAGE}");
+            if cfg!(feature = "inklocus") {
+                println!("{}", USAGE.replace("hortus ", "inklocus "));
+            } else {
+                println!("{USAGE}");
+            }
             std::process::ExitCode::SUCCESS
         }
         Ok(Command::Version) => {
-            println!("hortus {}", env!("CARGO_PKG_VERSION"));
+            if cfg!(feature = "inklocus") {
+                println!("inklocus 0.4.0");
+            } else {
+                println!("hortus {}", env!("CARGO_PKG_VERSION"));
+            }
             std::process::ExitCode::SUCCESS
         }
         Ok(Command::Guide) => match run_guide() {

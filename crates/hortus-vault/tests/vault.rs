@@ -756,3 +756,22 @@ fn plain_text_extensions_size_guardrails_create_and_rename() {
     }
     vault.close();
 }
+
+#[test]
+fn template_note_creation_keeps_initial_text_and_never_overwrites() {
+    let dir = TempDir::new().unwrap();
+    let vault = Vault::open(dir.path()).unwrap();
+    vault.create_folder("", "Research").unwrap();
+    let initial = "# Research plan\n\n中文 · Привет\n";
+    let entry = vault.create_note_with_text("Research", "Plan", initial).unwrap();
+    assert_eq!(entry.path, "Research/Plan.md");
+    assert_eq!(vault.read_note(&entry.path).unwrap(), initial);
+    assert_eq!(vault.create_note_with_text("Research", "Plan", "replacement").unwrap_err().to_string(), "vault.already_exists");
+    assert_eq!(vault.read_note(&entry.path).unwrap(), initial);
+    assert!(vault.create_note_with_text("..", "Outside", initial).is_err());
+    assert!(vault.create_note_with_text("Research", "../outside", initial).is_err());
+    assert!(vault.create_note_with_text("Missing", "Plan", initial).is_err());
+    let empty = vault.create_note("Research", "Empty").unwrap();
+    assert_eq!(vault.read_note(&empty.path).unwrap(), "");
+    vault.close();
+}

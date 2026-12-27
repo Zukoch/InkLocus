@@ -148,6 +148,9 @@ struct StandaloneEditorPane: View {
                     _ = document.mountedTextView?.applyFormatAction(action)
                 }
             }
+            if controller.focusSession == nil {
+                WritingStatisticsBar(document: document)
+            }
             if let message = controller.noticeMessage {
                 Text(message)
                     .font(.callout)

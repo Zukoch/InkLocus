@@ -94,6 +94,25 @@ struct PanelContent: View {
             ) {
                 workspace.requestNewNote()
             }
+            Menu {
+                ForEach(ResearchTemplate.allCases, id: \.self) { template in
+                    Button {
+                        workspace.requestNewNoteFromTemplate(template)
+                    } label: {
+                        Label(L10n.string(template.titleKey), systemImage: template.icon)
+                    }
+                }
+            } label: {
+                Image(systemName: "doc.on.doc")
+                    .font(.system(size: 13))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 23, height: 23)
+            }
+            .menuStyle(.borderlessButton)
+            .menuIndicator(.hidden)
+            .fixedSize()
+            .accessibilityLabel(L10n.string("New from Template"))
+            .help(L10n.string("New from Template"))
             ChromeIconButton(
                 systemImage: "folder.badge.plus",
                 help: L10n.string("New Folder")

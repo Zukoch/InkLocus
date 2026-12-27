@@ -1,0 +1,2 @@
+# Upstream automation
+These are the original Hortus workflows, preserved for reference but inactive in InkLocus. They build and publish upstream multi-platform products. InkLocus v0.4.0 is a separate macOS preview; its release is packaged from the documented local build command. Do not enable the upstream release or Pages workflows without adapting their product names, versions and signing requirements.

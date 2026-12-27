@@ -21,7 +21,7 @@ enum CLIHelper {
         var errorDescription: String? {
             switch self {
             case .helperMissing:
-                return L10n.string("Bundled hortus CLI was not found")
+                return L10n.string("Bundled %@ CLI was not found", ProductIdentity.current.cliName)
             case let .conflictExists(path):
                 return L10n.string("A file already exists at %@. Remove or move it first.", path)
             case let .operationFailed(detail):
@@ -31,7 +31,8 @@ enum CLIHelper {
     }
 
     nonisolated static func bundledCLIURL(bundleURL: URL = Bundle.main.bundleURL) -> URL {
-        bundleURL.appendingPathComponent("Contents/Helpers/hortus", isDirectory: false)
+        bundleURL.appendingPathComponent("Contents/Helpers", isDirectory: true)
+            .appendingPathComponent(ProductIdentity.current.cliName, isDirectory: false)
     }
 
     nonisolated static func bundledHelpersDirectory(bundleURL: URL = Bundle.main.bundleURL) -> URL {
@@ -41,7 +42,8 @@ enum CLIHelper {
     nonisolated static func defaultLinkURL(
         homeDirectory: URL = FileManager.default.homeDirectoryForCurrentUser
     ) -> URL {
-        homeDirectory.appendingPathComponent(".local/bin/hortus", isDirectory: false)
+        homeDirectory.appendingPathComponent(".local/bin", isDirectory: true)
+            .appendingPathComponent(ProductIdentity.current.cliName, isDirectory: false)
     }
 
     /// 检查给定路径（经符号链接解析后）是否为磁盘上真实存在且可执行的普通文件。
@@ -76,7 +78,7 @@ enum CLIHelper {
                 let dir = String(rawDir).trimmingCharacters(in: .whitespacesAndNewlines)
                 guard !dir.isEmpty else { continue }
                 let candidate = URL(fileURLWithPath: dir, isDirectory: true)
-                    .appendingPathComponent("hortus", isDirectory: false)
+                    .appendingPathComponent(ProductIdentity.current.cliName, isDirectory: false)
                     .standardizedFileURL.path
                 if isExecutableRegularFile(atPath: candidate) {
                     return candidate
@@ -207,7 +209,7 @@ enum CLIHelper {
         }
         let payload: [String: Any] = [
             "mcpServers": [
-                "hortus": [
+                ProductIdentity.current.cliName: [
                     "command": command,
                     "args": ["mcp", "--vault", resolvedVault],
                 ],

@@ -949,7 +949,7 @@ private struct AgentSettingsView: View {
         formRow(label: L10n.string("Provider")) {
             Picker(L10n.string("Provider"), selection: Binding(
                 get: { AgentApiConfiguration.preset(for: model.selectedApiProfile?.info.baseUrl ?? "")?.id ?? "custom" },
-                set: model.selectApiProvider
+                set: { value in model.selectApiProvider(value) }
             )) {
                 ForEach(AgentApiConfiguration.presets, id: \.id) { preset in
                     Text(preset.displayName).tag(preset.id)
@@ -1489,7 +1489,7 @@ private struct ConfigurationSettingsView: View {
                 .lineLimit(1)
                 .truncationMode(.middle)
         case .conflictFile:
-            Label(L10n.string("Existing file blocks ~/.local/bin/hortus"), systemImage: "exclamationmark.triangle")
+            Label(L10n.string("Existing file blocks ~/.local/bin/%@", ProductIdentity.current.cliName), systemImage: "exclamationmark.triangle")
                 .foregroundStyle(.orange)
         }
     }

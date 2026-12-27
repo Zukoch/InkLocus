@@ -954,7 +954,7 @@ struct EditorView: View {
                 .accessibilityHidden(readable == nil)
                 }
                 if workspace.root == nil && note == nil {
-                    EmptyWorkspace()
+                    ResearchWelcomeView()
                 } else if let note {
                     if note.loading { ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity) }
                     else if let error = note.error {
@@ -996,7 +996,7 @@ struct EditorView: View {
                    hasDocument: true,
                    isReading: document.reading,
                    isMarkdown: document.isMarkdown,
-                   inFocusMode: paneFocusSession != nil,
+                   inFocusMode: paneFocusSession != nil || workspace.layout?.writingFocus.isActive == true,
                    isUserEnabled: workspace.application?.showFormatToolbar ?? true
                ) {
                 FormatToolbarView(
@@ -1006,6 +1006,13 @@ struct EditorView: View {
                     _ = document.mountedTextView?.applyFormatAction(action)
                 }
                 .inspectionFrameProbe("format-toolbar-pane-" + effectivePaneID.uuidString)
+            }
+            if isFocusedPane, let document = readable?.document, paneFocusSession == nil {
+                WritingStatisticsBar(
+                    document: document,
+                    writingFocus: workspace.layout?.writingFocus.isActive ?? false,
+                    onToggleFocus: { workspace.layout?.writingFocus.isActive.toggle() }
+                )
             }
             if isFocusedPane, let message = workspace.knowledgeMessage {
                 Text(message).font(.callout).foregroundStyle(.secondary)
@@ -1106,37 +1113,5 @@ enum WelcomeRecentFoldersPolicy {
 
     nonisolated static func displayed<T>(_ recent: [T]) -> [T] {
         Array(recent.prefix(displayLimit))
-    }
-}
-
-private struct EmptyWorkspace: View {
-    @Environment(Workspace.self) private var workspace
-    var body: some View {
-        let visibleRecent = WelcomeRecentFoldersPolicy.displayed(workspace.recent)
-        VStack(alignment: .leading, spacing: 20) {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Hortus").font(.largeTitle.weight(.semibold))
-                Text("Open a folder to start reading.").foregroundStyle(.secondary)
-            }
-            Button("Open Folder…") { workspace.chooseFolder() }
-                .buttonStyle(.borderedProminent).controlSize(.large)
-                .disabled(workspace.opening)
-            if !visibleRecent.isEmpty {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text("Recent").font(.callout.weight(.medium)).foregroundStyle(.secondary)
-                    ForEach(visibleRecent) { recent in
-                        Button { Task { await workspace.openFolder(recent.path) } } label: {
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text(URL(fileURLWithPath: recent.path).lastPathComponent)
-                                Text(recent.path).font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
-                            }.contentShape(Rectangle())
-                        }.buttonStyle(.plain)
-                    }
-                }
-            }
-        }
-        .frame(maxWidth: 460, alignment: .leading)
-        .padding(40)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }

@@ -1669,3 +1669,38 @@ fn clearing_recent_recovers_a_corrupt_session() {
     assert!(state.recent.is_empty());
     assert_eq!(state.last_vault, None);
 }
+
+#[cfg(feature = "inklocus")]
+#[test]
+fn inklocus_paths_never_migrate_or_reuse_hortus_state() {
+    let home = TempDir::new().unwrap();
+    let old = home.path().join(".config/hortus");
+    let legacy = home.path().join(".config/marknote");
+    fs::create_dir_all(&old).unwrap();
+    fs::create_dir_all(&legacy).unwrap();
+    fs::write(old.join("config.toml"), "original").unwrap();
+    fs::write(legacy.join("config.toml"), "legacy").unwrap();
+    let dirs = Directories::from_lookup(|key| match key {
+        "HOME" => Some(home.path().to_owned()),
+        "HORTUS_CONFIG_DIR" => Some(old.clone()),
+        "MARKNOTE_CONFIG_DIR" => Some(legacy.clone()),
+        _ => None,
+    }).unwrap();
+    assert_eq!(dirs.config, home.path().join(".config/inklocus"));
+    if cfg!(target_os = "macos") {
+        assert_eq!(dirs.cache, home.path().join("Library/Caches/InkLocus"));
+        assert_eq!(dirs.data, home.path().join("Library/Application Support/InkLocus"));
+    }
+    assert_eq!(fs::read_to_string(old.join("config.toml")).unwrap(), "original");
+    assert_eq!(fs::read_to_string(legacy.join("config.toml")).unwrap(), "legacy");
+    let explicit = Directories::resolve_from_lookup(|key| match key {
+        "HOME" => Some(home.path().to_owned()),
+        "INKLOCUS_CONFIG_DIR" => Some(home.path().join("test-config")),
+        "INKLOCUS_CACHE_DIR" => Some(home.path().join("test-cache")),
+        "INKLOCUS_DATA_DIR" => Some(home.path().join("test-data")),
+        _ => None,
+    }).unwrap();
+    assert_eq!(explicit.config, home.path().join("test-config"));
+    assert_eq!(explicit.cache, home.path().join("test-cache"));
+    assert_eq!(explicit.data, home.path().join("test-data"));
+}

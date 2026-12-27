@@ -316,6 +316,32 @@ extension Workspace {
         }
     }
 
+    /// Reuse native naming and vault creation, with the selected template's
+    /// initial body written exclusively before opening the note for editing.
+    func requestNewNoteFromTemplate(_ template: ResearchTemplate, parent: String? = nil) {
+        guard let sourceContext = context else { return }
+        let target = parent ?? parentForNewEntry()
+        let suggested = suggestedName(base: L10n.string(template.titleKey), ext: "md", parent: target)
+        let window = namingWindow()
+        Task { @MainActor [weak self] in
+            guard let self, self.context === sourceContext else { return }
+            await self.runNamingFlow(
+                window: window,
+                title: L10n.string("New from Template") + " · " + L10n.string(template.titleKey),
+                target: target, suggested: suggested, note: true, button: L10n.string("Create")
+            ) { parent, name in
+                guard self.context === sourceContext else { return }
+                let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+                let filename = HortusFile.isMarkdown(trimmed) ? trimmed : trimmed + ".md"
+                let entry = try await self.runFileOp {
+                    try $0.createNoteWithText(parent: parent, name: filename, initialText: template.body)
+                }
+                guard self.context === sourceContext else { return }
+                self.finishNewNote(entry)
+            }
+        }
+    }
+
     func requestNewFolder(parent: String? = nil) {
         let target = parent ?? parentForNewEntry()
         let suggested = suggestedName(base: L10n.string("New Folder"), ext: "", parent: target)

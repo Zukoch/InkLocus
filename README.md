@@ -1,159 +1,47 @@
 <div align="center">
-
-<img src="docs/images/hortus-icon.svg" alt="Hortus" width="76" height="76">
-
-<h1>Hortus</h1>
-
-<p>Offline cross-platform native Markdown app · One Rust core · No WebView</p>
-
-<p>
-  <strong><a href="https://groundgrounder.github.io/Hortus/">Website</a></strong>
-  &nbsp;·&nbsp;
-  <strong><a href="README.zh-CN.md">简体中文</a></strong>
-  &nbsp;·&nbsp;
-  <a href="https://github.com/groundgrounder/Hortus/releases">GitHub Releases</a>
-  &nbsp;·&nbsp;
-  <a href="#documentation">Documentation</a>
-  &nbsp;·&nbsp;
-  AGPL-3.0-only
-</p>
-
-<p>
-  <a href="#macos"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/btn-macos-dark.svg"><img alt="Download for macOS (Apple Silicon · DMG)" src="docs/images/btn-macos-light.svg" width="176" height="54"></picture></a>
-  &nbsp;
-  <a href="#linux"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/btn-linux-dark.svg"><img alt="Download for Linux (DEB · RPM · Nix)" src="docs/images/btn-linux-light.svg" width="176" height="54"></picture></a>
-  &nbsp;
-  <a href="#android"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/btn-android-dark.svg"><img alt="Download for Android (ARM64 · APK)" src="docs/images/btn-android-light.svg" width="176" height="54"></picture></a>
-</p>
-
+  <img src="apps/macos/Resources/AppIcon/InkLocus.icon/Assets/locus-mark.svg" width="100" alt="InkLocus icon">
+  <h1>InkLocus · 墨域</h1>
+  <p>A native, local-first Markdown workspace for writing and research.</p>
+  <p><a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/Zukoch/InkLocus/releases">Download</a> · <a href="https://github.com/Zukoch/InkLocus/issues">Feedback</a> · AGPL-3.0-only</p>
 </div>
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/workspace-reading-dark.png">
-    <img alt="Hortus macOS native workspace showing file tree, rich Markdown reading view with callouts, tables, code, and LaTeX math, and document outline" src="docs/images/workspace-reading-light.png" width="860">
-  </picture>
-  <br>
-  <sub>macOS native workspace (AppKit + SwiftUI Liquid Glass)</sub>
-</p>
+InkLocus is an independent macOS-focused derivative of [Hortus](https://github.com/groundgrounder/Hortus), retaining its SwiftUI/AppKit interface and shared Rust core. This first public preview builds on Hortus v1.6.0 with research and focused-writing tools.
 
-Hortus is an offline Markdown app for **macOS 26.0+**, **Linux (GTK4)**, and **Android**. All three clients share one Rust core for folder reading and writing, in-place Live Preview, 22 native Mermaid diagram types, and a built-in direct API Agent backed by full-folder snapshots without a WebView. Desktop apps also add standalone single-file windows, local CLI Agents, and a built-in terminal.
+## Features
+- Native Markdown reading and editing, live preview, LaTeX math, Mermaid diagrams, wikilinks, backlinks, search and outline.
+- Open a folder of plain Markdown files or a single document.
+- Start a research workspace with reusable notes for planning, literature and experiments.
+- Five note templates: research plan, literature review, experiment log, meeting notes and daily notes.
+- Live source statistics (non-Han words, Han characters and grapheme characters).
+- Writing Focus: hide sidebars and the formatting toolbar, then restore them; Option-Command-J.
+- Independent InkLocus app identity and local settings, with no automatic migration from Hortus.
 
-## Workspace
+## Download and install
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/workspace-linux-dark.png">
-    <img alt="Hortus Linux GTK4 workspace with Live Preview editing, side-by-side split panes, a native Mermaid mindmap, and vertically split Outline and Backlinks panels" src="docs/images/workspace-linux-light.png" width="860">
-  </picture>
-  <br>
-  <sub>Linux native workspace (GTK4 + libadwaita, Live Preview editing and dynamic splits)</sub>
-</p>
+**v0.4.0 is an early preview for macOS 26 (Tahoe) or later on Apple Silicon (M-series).** Other platforms and Intel Macs are not tested as InkLocus in this release.
 
-- **Reading view**: Opens notes in a centered column with headings, callouts, aligned tables, highlighted code blocks, local images, YAML frontmatter strips, and RaTeX math (`$…$`, `$$…$$`). Double-click or press `⌘E` / `Ctrl+E` (or double-tap / tap Edit on Android) for in-place Live Preview, toggle Source Mode with `⌘/` / `Ctrl+/` or the toolbar button, and large documents keep full Live Preview active through bounded transparent windowing in the background. External edits refresh automatically without losing scroll position.
-- **Dynamic splits**: On macOS, Linux, and Android tablets, a single-row three-column title bar frames sidebars that split vertically into tool groups, preserving running desktop terminal sessions across moves. The note area splits horizontally into multiple panes with independent tab strips, drag-and-drop tab transfer, and a single window-level Source Mode and Reading/Editing toggle that follows focus.
-- **Standalone windows**: Opens individual Markdown (`.md`, `.markdown`, `.mkd`, `.mdown`, `.mkdn`), Mermaid (`.mmd`), and 7 companion plain-text formats (`.txt`, `.yaml`, `.yml`, `.toml`, `.json`, `.csv`, `.tsv`) directly in editing view without a sidebar or tab bar. Files belonging to an open folder route straight to a tab there, and **Open Containing Folder** enters the full workspace.
-- **Link navigation**: Supports `[[wikilinks]]`, `![[embeds]]`, backlinks, `#tags`, outline, Quick Open (`⌘P` / `Ctrl+P`), and full-text search (`⇧⌘F` / `Ctrl+Shift+F`). Source anchors such as `#L42` and `:42:10` jump straight to the target line inside Hortus, or open non-note source files in a configured external editor (VS Code, Cursor, Zed, Sublime Text, Xcode, or custom command).
+1. Download the ZIP from [Releases](https://github.com/Zukoch/InkLocus/releases).
+2. Extract it and move InkLocus.app to Applications.
+3. The app is ad-hoc signed, not Apple Developer ID signed or notarized. macOS may block the first launch. Review the source and verify the SHA-256 checksum first; if comfortable, use Apple's per-app approval in System Settings → Privacy & Security, if offered. Do not disable Gatekeeper globally.
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/workspace-standalone-dark.png">
-    <img alt="Hortus macOS standalone single-file editing window showing Live Preview, a table, and a smooth-spline Mermaid flowchart" src="docs/images/workspace-standalone-light.png" width="820">
-  </picture>
-  <br>
-  <sub>macOS standalone single-file window with Live Preview and a native Mermaid flowchart</sub>
-</p>
+The preview is provided without warranty. Keep backups of important writing.
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/workspace-android-dark.png">
-    <img alt="Hortus Android native workspace showing a tablet three-column layout with Live Preview editing, Outline, and Backlinks beside a phone reading view with a native Mermaid mindmap and callout" src="docs/images/workspace-android-light.png" width="860">
-  </picture>
-  <br>
-  <sub>Android native workspace (Jetpack Compose + Material 3: tablet three-column split and phone reading view)</sub>
-</p>
-
-## Mermaid diagrams
-
-<p align="center">
-  <img alt="The same 81-node Mermaid tree at 700 px: Mermaid default layout beside Hortus readable columns" src="docs/images/mermaid-comparison.png" width="860">
-  <br>
-  <sub>The same 81-node Mermaid tree at 700 px: Mermaid default layout (left) beside Hortus native Rust columns (right)</sub>
-</p>
-
-Hortus lays out 22 Mermaid diagram types in Rust so every client and the CLI produce identical geometry. Large mindmaps and tree-shaped flowcharts wrap into columns at body text size instead of shrinking down, while flowcharts and state diagrams use smooth splines and borderless halo edge labels.
-
-- Click `[[wikilinks]]` inside diagram nodes to follow notes, or `⌘-click` (`Ctrl-click` on Linux) to jump to the source line.
-- Focus Mode (`⇧⌘D` / `Ctrl+Shift+D`) adds 25%–400% vector zoom, panning, a minimap, and node search. Any laid-out diagram exports to **SVG**, **2× PNG**, or **vector PDF**.
-
-See [Mermaid diagrams](docs/mermaid.md) for the full 22-type list, layout rules, and native flowchart preview.
-
-## Agent workflows
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/agent-panel-dark.png">
-    <img alt="Hortus macOS native Agent panel displaying streamed Markdown replies, tool trace, and model controls beside a note" src="docs/images/agent-panel-light.png" width="860">
-  </picture>
-  <br>
-  <sub>macOS native Agent panel (demo session)</sub>
-</p>
-
-- **Agent panel**: Available on macOS, Linux, and Android, the native panel includes a built-in direct API Agent (OpenAI-compatible and Anthropic protocols, 7 provider presets, 13 folder-scoped tools, read-only root `AGENTS.md` context, and on-demand connection testing in Settings), storing API keys in local `0600` `api-keys.json` on desktop or `AndroidKeyStore` AES-256-GCM encrypted app-private storage on Android (never in `config.toml`). On macOS and Linux, press `⌘⇧A` / `Ctrl+Shift+A` to also run locally installed CLIs from 13 built-in presets over ACP or Codex. Replies stream as native Markdown, highlighted code, LaTeX math, and Mermaid diagrams with approval prompts, model controls, context chips, local transcripts, and session history search, rename, and cleanup.
-- **Snapshot restore**: Before sending the first Agent message on macOS, Linux, or Android, Hortus creates a full-folder snapshot in app data (APFS or reflink copy-on-write on desktop where supported, skipping `.git` and symlinks). Review line-level changes in the **Changes** panel and restore by block, file, or session after digest verification.
-- **Local tooling**: On macOS and Linux, the built-in terminal (`` ⌃` `` / `Ctrl+J`) starts at the folder root with `HORTUS_VAULT` and the bundled `hortus` CLI on `PATH`. Both `hortus` CLI and stdio `hortus mcp` stay strictly offline and read-only.
-
-See [Agent workflows](docs/agent.md) for CLI subcommands, MCP configuration, and all 9 read-only tools.
-
-## Install
-
-Download `v1.6.0` packages and native SHA-256 digests from [GitHub Releases](https://github.com/groundgrounder/Hortus/releases/latest):
-
-| Platform | Stack | Requirements | Packages (`v1.6.0`) |
-| --- | --- | --- | --- |
-| **macOS** | AppKit, SwiftUI, TextKit 2, SwiftTerm | macOS 26.0+, Apple Silicon | [`Hortus-1.6.0-arm64.dmg`][dl-mac-dmg] · [`hortus-cli-1.6.0-arm64.tar.gz`][dl-mac-cli] |
-| **Linux** | GTK4, libadwaita, VTE4, Cairo/Pango | `x86_64`, GTK4 ≥ 4.16, libadwaita ≥ 1.6, VTE4 ≥ 0.76 | [`hortus-linux_1.6.0_amd64.deb`][dl-linux-deb] · [`hortus-linux-1.6.0-1.x86_64.rpm`][dl-linux-rpm] · [`hortus-linux-1.6.0-x86_64-linux.tar.gz`][dl-linux-tar] · [`hortus-cli-1.6.0-x86_64-linux.tar.gz`][dl-linux-cli] |
-| **Android** | Jetpack Compose, Material 3, Canvas, UniFFI | Android 10+ (API 29+), `arm64-v8a` | [`Hortus-1.6.0-android-arm64.apk`][dl-android] |
-
-[dl-mac-dmg]: https://github.com/groundgrounder/Hortus/releases/download/v1.6.0/Hortus-1.6.0-arm64.dmg
-[dl-mac-cli]: https://github.com/groundgrounder/Hortus/releases/download/v1.6.0/hortus-cli-1.6.0-arm64.tar.gz
-[dl-linux-deb]: https://github.com/groundgrounder/Hortus/releases/download/v1.6.0/hortus-linux_1.6.0_amd64.deb
-[dl-linux-rpm]: https://github.com/groundgrounder/Hortus/releases/download/v1.6.0/hortus-linux-1.6.0-1.x86_64.rpm
-[dl-linux-tar]: https://github.com/groundgrounder/Hortus/releases/download/v1.6.0/hortus-linux-1.6.0-x86_64-linux.tar.gz
-[dl-linux-cli]: https://github.com/groundgrounder/Hortus/releases/download/v1.6.0/hortus-cli-1.6.0-x86_64-linux.tar.gz
-[dl-android]: https://github.com/groundgrounder/Hortus/releases/download/v1.6.0/Hortus-1.6.0-android-arm64.apk
-
-### macOS
-
-The DMG is signed ad hoc. Move `Hortus.app` into Applications, then approve the first launch:
-
-- **System Settings**: after the blocked attempt, click **Done**, open **System Settings → Privacy & Security**, and click **Open Anyway**.
-- **Terminal**:
+## Build from source
+Requires macOS 26+, Apple Silicon, Xcode with the macOS SDK and a stable Rust toolchain installed via rustup. The tested build uses Xcode 26.6 (Swift 6.3.3) and Rust 1.101.0.
 
 ```sh
-xattr -dr com.apple.quarantine /Applications/Hortus.app
-open /Applications/Hortus.app
+git clone https://github.com/Zukoch/InkLocus.git
+cd InkLocus
+CARGO_BUILD_JOBS=2 ./tools/build-macos.sh --inklocus
+open build/InkLocus.app
 ```
 
-### Linux
+The build produces a locally ad-hoc-signed app with license and third-party notices. The default upstream build command still builds Hortus.
 
-Supports Debian 13+, Ubuntu 25.04+, Fedora 42+, and NixOS. Nix users can run or install directly:
+## Privacy and contribution
+Notes are stored as ordinary local files. InkLocus adds no cloud sync or telemetry. Optional inherited AI integrations and external CLI agents can transmit context to the service you configure; review their permissions and data policies before use. You do not need an AI account to use the editor.
 
-```sh
-nix run github:groundgrounder/Hortus
-nix profile add github:groundgrounder/Hortus
-```
+Feedback, bug reports and pull requests are welcome. Please use synthetic example notes rather than personal documents, API keys or private data. For details of inherited features, see the [original Hortus documentation](https://github.com/groundgrounder/Hortus).
 
-### Android
-
-Install the signed APK and grant folder access to open a local synced folder. Phones use a navigation drawer and bottom toolbar while tablets switch to a three-column split workspace; `INTERNET` permission is used only for user-configured API Agent endpoints, with no telemetry or background networking.
-
-## Documentation
-
-- [Mermaid diagrams](docs/mermaid.md) — 22 diagram types, spline routing, Focus Mode, and export formats.
-- [Agent workflows](docs/agent.md) — Native Agent panel, snapshot restore, `hortus` CLI, and MCP tools.
-- [Architecture](docs/architecture.md) — Shared Rust core, native clients, and CI overview.
-
-## License
-
-Hortus (`crates/`, `apps/`, `tools/`) is licensed under GNU AGPL-3.0-only ([LICENSE](LICENSE)); contributions follow AGPL-3.0-only without a CLA. Sample notes in `fixtures/vault-sample/` and the [demo folder](fixtures/demo-vault/LICENSE.txt) use CC0. Third-party notices and KaTeX font licenses (SIL OFL 1.1) ship inside each app's `ThirdPartyNotices.txt`.
+## License and attribution
+InkLocus is a modified version of Hortus by its original contributors, based on the v1.6.0-era source at commit `34513f8`. Original copyright notices, Git history, and third-party licenses are preserved. InkLocus changes are released under **GNU AGPL-3.0-only**; see [LICENSE](LICENSE). Contributions are accepted under the same license. Sample notes, fonts and other third-party assets retain their respective licenses. The complete corresponding source of this preview is available in this repository at the release tag. The original project is not responsible for this unofficial derivative.

@@ -441,6 +441,17 @@ impl Vault {
     /// 库内新建笔记：无受支持扩展名时自动补 `.md`；独占创建绝不覆盖既有文件，
     /// 目标已存在（含大小写不敏感文件系统上的同名冲突）返回 `vault.already_exists`。
     pub fn create_note(&self, parent: &str, name: &str) -> io::Result<Entry> {
+        self.create_note_with_text(parent, name, "")
+    }
+
+    /// Create a new note with initial UTF-8 content using the same exclusive path.
+    pub fn create_note_with_text(
+        &self,
+        parent: &str,
+        name: &str,
+        initial_text: &str,
+    ) -> io::Result<Entry> {
+        use std::io::Write;
         let directory = resolve_inside(&self.root, parent)?;
         if !directory.is_dir() {
             return Err(io::Error::other("vault.not_found"));
@@ -455,7 +466,7 @@ impl Vault {
             return Err(io::Error::other("vault.already_exists"));
         }
         // create_new 保证与其他进程的并发创建不覆盖，只报 AlreadyExists。
-        fs::OpenOptions::new()
+        let mut file = fs::OpenOptions::new()
             .write(true)
             .create_new(true)
             .open(&absolute)
@@ -463,6 +474,8 @@ impl Vault {
                 io::ErrorKind::AlreadyExists => io::Error::other("vault.already_exists"),
                 _ => error,
             })?;
+        file.write_all(initial_text.as_bytes())?;
+        drop(file);
         entry(&self.root, &absolute)?.ok_or_else(|| io::Error::other("vault.scan_failed"))
     }
 

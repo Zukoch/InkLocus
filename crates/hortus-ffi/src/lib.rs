@@ -2019,6 +2019,17 @@ impl VaultHandle {
         Ok(tree_entry(self.vault.create_note(&parent, &name)?))
     }
 
+    pub fn create_note_with_text(
+        &self,
+        parent: String,
+        name: String,
+        initial_text: String,
+    ) -> Result<TreeEntry, CoreError> {
+        Ok(tree_entry(
+            self.vault.create_note_with_text(&parent, &name, &initial_text)?,
+        ))
+    }
+
     pub fn create_folder(&self, parent: String, name: String) -> Result<TreeEntry, CoreError> {
         Ok(tree_entry(self.vault.create_folder(&parent, &name)?))
     }

@@ -348,7 +348,7 @@ final class ApplicationWorkspace {
         await recoverAgentSessionsIfNeeded()
         persistsSession = Self.shouldPersistSession(
             arguments: args,
-            cacheOverride: ProcessInfo.processInfo.environment["HORTUS_CACHE_DIR"] != nil
+            cacheOverride: ProcessInfo.processInfo.environment[ProductIdentity.current.environmentPrefix + "_CACHE_DIR"] != nil
         )
         inspectionLaunch = Self.isAutomatedInspectionLaunch(arguments: args)
         if let arg = args.first(where: { $0.hasPrefix("--vault=") }) {
@@ -413,7 +413,7 @@ final class ApplicationWorkspace {
         #if DEBUG
         // 只有配置和缓存同时隔离时，自检才能回写临时会话以验证恢复。
         if InspectionWindowPolicy.hasBackgroundInspectionArgument(arguments),
-           !cacheOverride || ProcessInfo.processInfo.environment["HORTUS_CONFIG_DIR"] == nil { return false }
+           !cacheOverride || ProcessInfo.processInfo.environment[ProductIdentity.current.environmentPrefix + "_CONFIG_DIR"] == nil { return false }
         #endif
         return cacheOverride || !arguments.contains { $0 == "--empty" || $0.hasPrefix("--vault=") }
     }

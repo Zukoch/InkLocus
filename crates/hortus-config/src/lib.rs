@@ -38,6 +38,10 @@ impl Directories {
     /// 注入环境查询，测试无需修改进程级环境变量。
     pub fn from_lookup(lookup: impl Fn(&str) -> Option<PathBuf>) -> io::Result<Self> {
         let directories = Self::resolve_from_lookup(&lookup)?;
+        // A branded fork starts clean; never migrate or merge upstream state.
+        if cfg!(feature = "inklocus") {
+            return Ok(directories);
+        }
         // 空值视同未设置：launchctl setenv 留下的空字符串不能变成相对路径而阻止启动。
         let get = |key: &str| lookup(key).filter(|path| !path.as_os_str().is_empty());
         let home = get("HOME").ok_or_else(|| io::Error::other("config.home_missing"))?;
@@ -70,13 +74,17 @@ impl Directories {
     pub fn resolve_from_lookup(lookup: impl Fn(&str) -> Option<PathBuf>) -> io::Result<Self> {
         let get = |key: &str| lookup(key).filter(|path| !path.as_os_str().is_empty());
         let home = get("HOME").ok_or_else(|| io::Error::other("config.home_missing"))?;
-        let config = get("HORTUS_CONFIG_DIR").unwrap_or_else(|| {
-            let legacy = home.join(".config/hortus");
+        let (slug, app_name, config_key, cache_key, data_key) = if cfg!(feature = "inklocus") {
+            ("inklocus", "InkLocus", "INKLOCUS_CONFIG_DIR", "INKLOCUS_CACHE_DIR", "INKLOCUS_DATA_DIR")
+        } else {
+            ("hortus", "Hortus", "HORTUS_CONFIG_DIR", "HORTUS_CACHE_DIR", "HORTUS_DATA_DIR")
+        };
+        let config = get(config_key).unwrap_or_else(|| {
+            let legacy = home.join(".config").join(slug);
             if cfg!(target_os = "macos") {
                 legacy
             } else if let Some(xdg) = get("XDG_CONFIG_HOME") {
-                let preferred = xdg.join("hortus");
-                // Preserve existing configs stored in the legacy directory until migrated.
+                let preferred = xdg.join(slug);
                 if !preferred.join("config.toml").exists() && legacy.join("config.toml").exists() {
                     legacy
                 } else {
@@ -86,23 +94,22 @@ impl Directories {
                 legacy
             }
         });
-        let cache = get("HORTUS_CACHE_DIR").unwrap_or_else(|| {
+        let cache = get(cache_key).unwrap_or_else(|| {
             if cfg!(target_os = "macos") {
-                home.join("Library/Caches/Hortus")
+                home.join("Library/Caches").join(app_name)
             } else {
                 get("XDG_CACHE_HOME")
                     .unwrap_or_else(|| home.join(".cache"))
-                    .join("hortus")
+                    .join(slug)
             }
         });
-        // 快照与保留会话不属于可删除缓存，单独放在持久数据根。
-        let data = get("HORTUS_DATA_DIR").unwrap_or_else(|| {
+        let data = get(data_key).unwrap_or_else(|| {
             if cfg!(target_os = "macos") {
-                home.join("Library/Application Support/Hortus")
+                home.join("Library/Application Support").join(app_name)
             } else {
                 get("XDG_DATA_HOME")
                     .unwrap_or_else(|| home.join(".local/share"))
-                    .join("hortus")
+                    .join(slug)
             }
         });
         if [&config, &cache, &data]

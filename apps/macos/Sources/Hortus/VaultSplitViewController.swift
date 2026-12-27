@@ -53,6 +53,7 @@ final class VaultSplitViewController: NSSplitViewController {
     private lazy var bridge = ObservationBridge(read: { [weak self] in
         guard let self else { return }
         _ = model.visible
+        _ = model.writingFocus
         _ = model.size
         _ = model.groups
         _ = model.lastSelectedTool

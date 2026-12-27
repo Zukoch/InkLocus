@@ -61,12 +61,10 @@ final class FileAgentApiSecretStore: AgentApiSecretStore {
     }
 
     static func defaultFileURL() -> URL {
-        let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
-            ?? FileManager.default.homeDirectoryForCurrentUser
-                .appendingPathComponent("Library/Application Support", isDirectory: true)
-        return support
-            .appendingPathComponent("Hortus", isDirectory: true)
-            .appendingPathComponent("api-keys.json", isDirectory: false)
+        ProductIdentity.current.secretStoreURL(
+            home: FileManager.default.homeDirectoryForCurrentUser,
+            environment: ProcessInfo.processInfo.environment
+        )
     }
 
     func hasKey(profileID: String) -> Bool {

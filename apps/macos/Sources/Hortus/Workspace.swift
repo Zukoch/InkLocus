@@ -246,7 +246,7 @@ final class Workspace {
         }
         return .infinity
     }
-    var title: String { current?.title ?? root.map { URL(fileURLWithPath: $0).lastPathComponent } ?? "Hortus" }
+    var title: String { current?.title ?? root.map { URL(fileURLWithPath: $0).lastPathComponent } ?? ProductIdentity.current.name }
     private var vault: VaultHandle? { context?.handle }
 
     func pane(id: UUID) -> NotePane? {
@@ -924,6 +924,7 @@ final class Workspace {
 
     func showStaticTool(_ tool: StaticTool, in region: Region = .left) {
         guard let layout else { return }
+        layout.writingFocus.isActive = false
         if layout.reveal(.tool(tool)) { return }
         if let group = layout.availableGroups(in: region).first {
             layout.add(.tool(tool), to: group.id)
@@ -967,6 +968,10 @@ final class Workspace {
     /// 工具栏显示区域；空区域补一个默认工具，+ 始终可达。
     func toggleRegion(_ region: Region) {
         guard let layout else { return }
+        if layout.writingFocus.isActive {
+            layout.writingFocus.isActive = false
+            if layout.isShown(region) { return }
+        }
         if layout.isShown(region) {
             layout.visible[region] = false
             return
