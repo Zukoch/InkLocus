@@ -5,7 +5,7 @@
   <p><a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/Zukoch/InkLocus/releases">Download</a> · <a href="https://github.com/Zukoch/InkLocus/issues">Feedback</a> · AGPL-3.0-only</p>
 </div>
 
-InkLocus is an independent macOS-focused derivative of [Hortus](https://github.com/groundgrounder/Hortus), retaining its SwiftUI/AppKit interface and shared Rust core. This first public preview builds on Hortus v1.6.0 with research and focused-writing tools.
+InkLocus is a native, local-first Markdown workspace designed for research, knowledge management, and focused writing. Its SwiftUI/AppKit interface and Rust core keep writing fast and files accessible as ordinary Markdown.
 
 ## Features
 - Native Markdown reading and editing, live preview, LaTeX math, Mermaid diagrams, wikilinks, backlinks, search and outline.
@@ -14,7 +14,7 @@ InkLocus is an independent macOS-focused derivative of [Hortus](https://github.c
 - Five note templates: research plan, literature review, experiment log, meeting notes and daily notes.
 - Live source statistics (non-Han words, Han characters and grapheme characters).
 - Writing Focus: hide sidebars and the formatting toolbar, then restore them; Option-Command-J.
-- Independent InkLocus app identity and local settings, with no automatic migration from Hortus.
+- Local settings and an independent application identity, with no automatic migration from other applications.
 
 ## Download and install
 
@@ -91,12 +91,12 @@ CARGO_BUILD_JOBS=2 ./tools/build-macos.sh --inklocus
 open build/InkLocus.app
 ```
 
-The build produces a locally ad-hoc-signed app with license and third-party notices. The default upstream build command still builds Hortus.
+The build produces a locally ad-hoc-signed app with license and third-party notices. Use the `--inklocus` option for the branded application.
 
 ## Privacy and contribution
 Notes are stored as ordinary local files. InkLocus adds no cloud sync or telemetry. Optional inherited AI integrations and external CLI agents can transmit context to the service you configure; review their permissions and data policies before use. You do not need an AI account to use the editor.
 
-Feedback, bug reports and pull requests are welcome. Please use synthetic example notes rather than personal documents, API keys or private data. For details of inherited features, see the [original Hortus documentation](https://github.com/groundgrounder/Hortus).
+Feedback, bug reports and pull requests are welcome. Please use synthetic example notes rather than personal documents, API keys or private data. For technical background and original-source references, see [Attribution and source provenance](NOTICE.md).
 
 ## License and attribution
-InkLocus is a modified version of Hortus by its original contributors, based on the v1.6.0-era source at commit `34513f8`. Original copyright notices, Git history, and third-party licenses are preserved. InkLocus changes are released under **GNU AGPL-3.0-only**; see [LICENSE](LICENSE). Contributions are accepted under the same license. Sample notes, fonts and other third-party assets retain their respective licenses. The complete corresponding source of this preview is available in this repository at the release tag. The original project is not responsible for this unofficial derivative.
+InkLocus is distributed under **GNU AGPL-3.0-only** ([LICENSE](LICENSE)). It is a modified version of existing open-source software, with changes made on December 27, 2026. Original copyright notices, Git history, and third-party licenses are preserved. Contributions use the same license; bundled assets retain their respective licenses. Corresponding source is available at the release tag. See [Attribution and source provenance](NOTICE.md) for the original project, source revision and notices.
