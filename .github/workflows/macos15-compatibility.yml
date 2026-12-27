@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - compatibility/macos15-ci
+      - feature/chinese-russian-ui
   workflow_dispatch:
 
 permissions:
@@ -37,12 +38,16 @@ jobs:
           rustup update stable --no-self-update
           rustc --version
           cargo --version
-      - name: Verify source contract
-        run: python3 -B tools/test-macos14-contract.py
+      - name: Verify source and localization contracts
+        run: |
+          python3 -B tools/test-macos14-contract.py
+          python3 -B tools/test-ui-localization.py
       - name: Build native candidate
         run: ./tools/build-macos.sh --inklocus
-      - name: Verify package and cold launches on macOS 15
-        run: python3 -B tools/test-macos14-app.py
+      - name: Verify package, languages and cold launches on macOS 15
+        run: |
+          python3 -B tools/test-ui-localization.py build/InkLocus-compat14.app
+          python3 -B tools/test-macos14-app.py
       - name: Test research and writing features
         run: |
           set -eux

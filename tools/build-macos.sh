@@ -96,10 +96,10 @@ if (( ! debug_inspection )); then strip -x "$app_bundle/Contents/Helpers/$helper
 chmod 755 "$app_bundle/Contents/Helpers/$helper_name"
 cp "$info_plist" "$app_bundle/Contents/Info.plist"
 ./tools/build-app-icon.sh "$app_bundle/Contents/Resources" "$app_name"
-rm -rf "$app_bundle/Contents/Resources/en.lproj" "$app_bundle/Contents/Resources/zh-Hans.lproj"
+rm -rf "$app_bundle/Contents/Resources/en.lproj" "$app_bundle/Contents/Resources/zh-Hans.lproj" "$app_bundle/Contents/Resources/ru.lproj"
 xcstringstool="$(xcrun --find xcstringstool)"
 "$xcstringstool" compile apps/macos/Localizable.xcstrings \
-  --output-directory "$app_bundle/Contents/Resources" --language en --language zh-Hans \
+  --output-directory "$app_bundle/Contents/Resources" --language en --language zh-Hans --language ru \
   --serialization-format text
 # 公式字体只作应用内进程注册，保留字体许可和版权。
 mkdir -p "$app_bundle/Contents/Resources/Fonts"
