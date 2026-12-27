@@ -1,0 +1,60 @@
+name: macOS 15 compatibility smoke
+
+on:
+  push:
+    branches:
+      - compatibility/macos15-ci
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos15-compatibility-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  macos15:
+    runs-on: macos-15
+    timeout-minutes: 45
+    env:
+      CARGO_BUILD_JOBS: "2"
+      SWIFT_BUILD_JOBS: "2"
+    steps:
+      - name: Checkout compatibility candidate
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify OS, architecture and select Xcode
+        run: |
+          set -eux
+          sw_vers
+          test "$(sw_vers -productVersion | cut -d. -f1)" = 15
+          test "$(uname -m)" = arm64
+          sudo xcode-select --switch /Applications/Xcode_26.3.app/Contents/Developer
+          xcodebuild -version
+          swift --version
+          rustup update stable --no-self-update
+          rustc --version
+          cargo --version
+      - name: Verify source contract
+        run: python3 -B tools/test-macos14-contract.py
+      - name: Build native candidate
+        run: ./tools/build-macos.sh --inklocus
+      - name: Verify package and cold launches on macOS 15
+        run: python3 -B tools/test-macos14-app.py
+      - name: Test research and writing features
+        run: |
+          set -eux
+          swiftc -parse-as-library apps/macos/Sources/Hortus/ResearchTemplate.swift apps/macos/Sources/Hortus/ResearchWorkspaceStarter.swift tools/test-research-workspace-starter.swift -o /tmp/starter-smoke
+          /tmp/starter-smoke
+          swiftc -parse-as-library apps/macos/Sources/Hortus/ResearchTemplate.swift tools/test-research-templates.swift -o /tmp/templates-smoke
+          /tmp/templates-smoke
+          swiftc -parse-as-library apps/macos/Sources/Hortus/WritingTools.swift tools/test-writing-tools.swift -o /tmp/writing-smoke
+          /tmp/writing-smoke
+          swiftc -parse-as-library apps/macos/Sources/Hortus/ProductIdentity.swift tools/test-inklocus-identity.swift -o /tmp/identity-smoke
+          /tmp/identity-smoke
+          swiftc -swift-version 6 -parse-as-library apps/macos/Sources/Hortus/CompatibilityLock.swift tools/test-compat-lock.swift -o /tmp/lock-smoke
+          /tmp/lock-smoke
+      - name: Ensure build did not drift dependency lock
+        run: git diff --exit-code -- Cargo.lock apps/macos/Package.resolved
