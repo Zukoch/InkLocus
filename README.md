@@ -14,7 +14,7 @@ InkLocus is a native, local-first Markdown workspace designed for research, know
 | Source preview | Verification |
 | --- | --- |
 | macOS 26 (Apple Silicon) | v0.5 full local build, three cold launches and English/Chinese/Russian resource checks passed; Chinese and Russian UI observed. |
-| macOS 15 (Apple Silicon) | Base compatibility build, cold launches and feature smoke tests passed in GitHub Actions. Latest v0.5 multilingual/icon revision has not completed this test: hosted runners were unavailable. |
+| macOS 15 (Apple Silicon) | Latest v0.5 build, classic icon, all three language resources, three background cold launches and five feature smoke checks [passed in GitHub Actions](https://github.com/Zukoch/InkLocus/actions/runs/52131251153/attempts/3) on macOS 15.8.3 ARM64. Full interactive regression remains pending. |
 | macOS 14 (Apple Silicon) | App and CLI deployment target 14.0 verified; actual runtime not yet tested. |
 | macOS 12/13 and Intel | Not verified or supported by this preview. |
 
@@ -100,7 +100,7 @@ Wikilinks link to notes by filename; use the outline to jump between headings an
 - Report issues via GitHub Issues with the app version, macOS version, chip, steps to reproduce, and a synthetic example.
 
 ## Build from source
-Build the v0.5 source preview on Apple Silicon with Xcode 26.x and a stable Rust toolchain installed via rustup. The current revision was built on macOS 26 using Xcode 26.6 (Swift 6.3.3) and Rust 1.101.0. The earlier base compatibility revision also built on macOS 15 using Xcode 26.3. Do not treat the deployment target as confirmation of runtime support.
+Build the v0.5 source preview on Apple Silicon with Xcode 26.x and a stable Rust toolchain installed via rustup. The current revision was built on macOS 26 using Xcode 26.6 (Swift 6.3.3) and Rust 1.101.0. The current code revision also built and passed automated smoke tests on macOS 15.8.3 using Xcode 26.3. Do not treat the deployment target as confirmation of runtime support.
 
 ```sh
 git clone https://github.com/Zukoch/InkLocus.git

@@ -14,7 +14,7 @@ InkLocus（墨域）是一款面向科研、知识管理与专注写作的 macOS
 | 源码预览 | 验证状态 |
 | --- | --- |
 | macOS 26（Apple Silicon） | v0.5 本机完整构建、三种冷启动、中英俄语言资源检查均通过；已实际验证中文与俄语界面。 |
-| macOS 15（Apple Silicon） | 基础兼容版在 GitHub Actions 完整构建、冷启动和功能测试均通过；最新版三语及图标修复因云端机器容量不足，尚未完成该系统复测。 |
+| macOS 15（Apple Silicon） | v0.5 最新代码已在 macOS 15.8.3 ARM64 的 [GitHub Actions](https://github.com/Zukoch/InkLocus/actions/runs/52131251153/attempts/3) 通过完整构建、经典图标、三语资源、三种后台冷启动和五项功能冒烟测试；完整交互回归尚待验证。 |
 | macOS 14（Apple Silicon） | App 与 CLI 最低编译目标均为 14.0，尚未验证实际运行。 |
 | macOS 12/13 与 Intel Mac | 尚未适配或验证，不属于本预览的支持范围。 |
 
@@ -99,7 +99,7 @@ InkLocus（墨域）是一款面向科研、知识管理与专注写作的 macOS
 - 遇到问题可到 GitHub Issues 反馈，附上应用版本、macOS 版本、芯片型号、复现步骤及虚构示例；请勿上传私人笔记或密钥。
 
 ## 从源码构建
-v0.5 源码预览使用 Apple Silicon Mac、Xcode 26.x（含 macOS SDK）和通过 rustup 安装的稳定版 Rust。当前修订已在 macOS 26、Xcode 26.6（Swift 6.3.3）、Rust 1.101.0 下构建成功；基础兼容版亦在 macOS 15、Xcode 26.3 下构建成功。最低编译目标不代表实际运行已验证。
+v0.5 源码预览使用 Apple Silicon Mac、Xcode 26.x（含 macOS SDK）和通过 rustup 安装的稳定版 Rust。当前修订已在 macOS 26、Xcode 26.6（Swift 6.3.3）、Rust 1.101.0 下构建成功；当前代码亦在 macOS 15.8.3、Xcode 26.3 下成功构建并通过自动化冒烟测试。最低编译目标不代表实际运行已验证。
 
 ```sh
 git clone https://github.com/Zukoch/InkLocus.git
